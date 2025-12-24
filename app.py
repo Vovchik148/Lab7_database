@@ -4,6 +4,7 @@ from bson import json_util, ObjectId
 import json
 from datetime import datetime
 import uuid
+import re
 
 app = Flask(__name__)
 
@@ -52,12 +53,21 @@ def create_post():
     if not author:
         author = {"_id": ObjectId(), "username": "SystemAdmin"}
 
-    import re
     base_slug = data.get('title', '').lower().replace(" ", "-")
     if not re.match(r'^[a-z0-9-]+$', base_slug):
         safe_slug = f"post-{uuid.uuid4().hex[:8]}"
     else:
         safe_slug = base_slug
+
+    raw_tags = data.get('tags')
+    tags_list = []
+
+    if isinstance(raw_tags, list):
+        tags_list = raw_tags
+    elif isinstance(raw_tags, str):
+        tags_list = raw_tags.split(',')
+
+    clean_tags = [str(t).strip().replace('#', '') for t in tags_list if str(t).strip()]
 
     new_post = {
         "title": data.get('title'),
@@ -69,7 +79,7 @@ def create_post():
             "username": author['username']
         },
         "category": {"name": "General"}, 
-        "tags": data.get('tags', '').split(',') if isinstance(data.get('tags'), str) else [],
+        "tags": clean_tags,
         "status": "published",
         "comments": [],
         "statistics": {"views": 0, "likes": 0, "comments_count": 0},
@@ -81,7 +91,6 @@ def create_post():
         posts_collection.insert_one(new_post)
         return jsonify({"success": True, "message": "Пост створено!"})
     except Exception as e:
-        print(f"ПОМИЛКА MONGODB: {e}")
         return jsonify({"success": False, "message": f"Помилка бази даних: {str(e)}"}), 500
 
 @app.route('/api/posts/<id>/like', methods=['POST'])
@@ -89,6 +98,15 @@ def like_post(id):
     posts_collection.update_one(
         {"_id": ObjectId(id)},
         {"$inc": {"statistics.likes": 1}}
+    )
+    return jsonify({"success": True})
+
+@app.route('/api/posts/<id>/dislike', methods=['POST'])
+def dislike_post(id):
+    # Інкрементуємо (збільшуємо на 1) поле dislikes
+    posts_collection.update_one(
+        {"_id": ObjectId(id)},
+        {"$inc": {"statistics.dislikes": 1}}
     )
     return jsonify({"success": True})
 

@@ -205,6 +205,23 @@
             transform: scale(1.05);
         }
 
+        .dislike-btn { 
+            cursor: pointer; 
+            color: #6c757d; 
+            background: transparent; 
+            border: 1px solid #6c757d; 
+            padding: 5px 12px; 
+            border-radius: 20px; 
+            transition: all 0.2s;
+            margin-left: 5px;
+        }
+
+        .dislike-btn:hover { 
+            background: #6c757d; 
+            color: white; 
+            transform: scale(1.05);
+        }
+
         .btn-secondary {
             background: #95a5a6; 
             color: white; 
@@ -331,9 +348,16 @@
                         
                         <div class="stats-bar">
                             <span><i class="fas fa-eye"></i> <span id="views-${post._id.$oid}">${post.statistics.views || 0}</span></span>
-                            <button class="like-btn" onclick="likePost('${post._id.$oid}')">
-                                <i class="fas fa-heart"></i> <span id="likes-${post._id.$oid}">${post.statistics.likes || 0}</span>
-                            </button>
+                            
+                            <div>
+                                <button class="like-btn" onclick="likePost('${post._id.$oid}')">
+                                    <i class="fas fa-heart"></i> <span id="likes-${post._id.$oid}">${post.statistics.likes || 0}</span>
+                                </button>
+                                <button class="dislike-btn" onclick="dislikePost('${post._id.$oid}')">
+                                    <i class="fas fa-thumbs-down"></i> <span id="dislikes-${post._id.$oid}">${post.statistics.dislikes || 0}</span>
+                                </button>
+                            </div>
+
                             <span><i class="fas fa-comment"></i> ${post.statistics.comments_count || 0}</span>
                         </div>
                         
@@ -385,6 +409,12 @@
             await fetch(`/api/posts/${id}/like`, { method: 'POST' });
             const likeCounter = document.getElementById(`likes-${id}`);
             likeCounter.innerText = parseInt(likeCounter.innerText) + 1;
+        }
+
+        async function dislikePost(id) {
+            await fetch(`/api/posts/${id}/dislike`, { method: 'POST' });
+            const dislikeCounter = document.getElementById(`dislikes-${id}`);
+            dislikeCounter.innerText = parseInt(dislikeCounter.innerText) + 1;
         }
 
         async function addComment(id) {

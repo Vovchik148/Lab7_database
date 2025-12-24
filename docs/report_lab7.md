@@ -381,3 +381,20 @@ db.categories.createIndex({ name: 1 }, { unique: true });
 
 
 # РІВЕНЬ 2
+Так як зміни надто масштабні, я у форматі відео просто покажу, як саме працює нововведення відповідно до завдання.
+
+## Завдання 1: Система тегів з пошуком за множинними тегами.
+<video controls src="images/Tegs.mp4" title="Title"></video>
+Опис: при натисненні на тег, воно автоматично буде видавати лише ті статті, які мають цей тег.
+
+## Завдання 2: Повнотекстовий пошук за назвою та змістом.
+<video controls src="images/Search.mp4" title="Title"></video>
+
+## Завдання 3: Система рейтингів з лайками/дизлайками.
+<video controls src="images/Likes.mp4" title="Title"></video>
+
+## Завдання 6: Модерація коментарів.
+<video controls src="images/Comentary.mp4" title="Title"></video>
+
+## Завдання 7: Сторити веб-форму для додавання постів.
+<video controls src="images/New_post.mp4" title="Title"></video>
