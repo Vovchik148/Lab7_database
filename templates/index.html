@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog System Lab 7</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f4f9; 
+            padding: 20px; 
+            max-width: 900px; 
+            margin: 0 auto; 
+        }
+
+        .navbar { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 25px; 
+            background: white; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+        }
+
+        .search-box { 
+            display: flex; 
+            gap: 10px; 
+            width: 60%; 
+        }
+
+        .search-box input { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ddd; 
+            border-radius: 5px; 
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: #3498db;
+        }
+
+        .btn-primary { 
+            background-color: #3498db; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            transition: background-color 0.2s, transform 0.1s; 
+        }
+
+        .btn-primary:hover { 
+            background-color: #2980b9; 
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .post-card { 
+            background: white; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            margin-bottom: 25px; 
+            padding: 25px; 
+            transition: transform 0.2s ease, box-shadow 0.2s ease; 
+        }
+
+        .post-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15); 
+        }
+
+        .post-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 1px solid #eee; 
+            padding-bottom: 15px; 
+            margin-bottom: 15px; 
+        }
+
+        .post-title { 
+            margin: 0; 
+            color: #2c3e50; 
+            font-size: 1.5em; 
+        }
+
+        .category-badge { 
+            background-color: #e0f7fa; 
+            color: #006064; 
+            padding: 5px 10px; 
+            border-radius: 12px; 
+            font-size: 0.85em; 
+        }
+
+        .stats-bar { 
+            display: flex; 
+            gap: 20px; 
+            color: #7f8c8d; 
+            font-size: 0.95em; 
+            margin: 15px 0; 
+            align-items: center;
+        }
+
+        .tag { 
+            cursor: pointer; 
+            background-color: #eee; 
+            color: #555; 
+            padding: 4px 10px; 
+            border-radius: 4px; 
+            font-size: 0.85em; 
+            margin-right: 5px; 
+            transition: background-color 0.2s;
+        }
+
+        .tag:hover { 
+            background-color: #ddd; 
+            color: #333;
+        }
+
+        .post-excerpt {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .post-full-content { 
+            display: none; 
+            margin-top: 20px; 
+            border-top: 1px dashed #ccc; 
+            padding-top: 20px; 
+        }
+
+        .comment { 
+            background: #f9f9f9; 
+            padding: 12px; 
+            margin-top: 10px; 
+            border-radius: 5px; 
+            border-left: 4px solid #3498db; 
+        }
+
+        .comment.pending { 
+            border-left: 4px solid #ffc107; 
+            background-color: #fffcf5;
+        }
+
+        .badge-pending { 
+            background: #ffc107; 
+            color: #333; 
+            font-size: 0.7em; 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            margin-left: 5px;
+        }
+
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.5); 
+            z-index: 1000;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content { 
+            background: white; 
+            margin: 5% auto; 
+            padding: 30px; 
+            width: 60%; 
+            max-width: 600px;
+            border-radius: 10px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #333; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; font-family: inherit;}
+        
+        .like-btn { 
+            cursor: pointer; 
+            color: #e74c3c; 
+            background: transparent; 
+            border: 1px solid #e74c3c; 
+            padding: 5px 12px; 
+            border-radius: 20px; 
+            transition: all 0.2s;
+        }
+
+        .like-btn:hover { 
+            background: #e74c3c; 
+            color: white; 
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: #95a5a6; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .btn-secondary:hover { background: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Пошук за назвою або змістом...">
+            <button class="btn-primary" onclick="searchPosts()">🔍 Знайти</button>
+        </div>
+        <button class="btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> Новий пост</button>
+    </div>
+
+    <div id="posts-container">
+        <p style="text-align:center; color:#777;">Завантаження постів...</p>
+    </div>
+
+    <div id="createModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-top:0;">Створити новий пост</h2>
+            <div class="form-group">
+                <label>Заголовок</label>
+                <input type="text" id="newTitle">
+            </div>
+            <div class="form-group">
+                <label>Теги (через кому)</label>
+                <input type="text" id="newTags" placeholder="mongodb, python, lab">
+            </div>
+            <div class="form-group">
+                <label>Текст статті (мінімум 100 символів)</label>
+                <textarea id="newContent" rows="6"></textarea>
+            </div>
+            <div style="text-align: right;">
+                <button class="btn-primary" onclick="createPost()">Опублікувати</button>
+                <button class="btn-secondary" onclick="closeModal()">Скасувати</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadPosts(query = '', tag = '') {
+            let url = `/api/posts?`;
+            if (query) url += `q=${encodeURIComponent(query)}&`;
+            if (tag) url += `tag=${encodeURIComponent(tag)}`;
+
+            try {
+                const response = await fetch(url);
+                const posts = await response.json();
+                renderPosts(posts);
+            } catch (error) {
+                console.error(error);
+                document.getElementById('posts-container').innerHTML = '<p style="text-align:center; color:red;">Помилка з\'єднання з сервером.</p>';
+            }
+        }
+
+        function renderPosts(posts) {
+            const container = document.getElementById('posts-container');
+            container.innerHTML = '';
+
+            if (posts.length === 0) {
+                container.innerHTML = '<p style="text-align:center;">Нічого не знайдено.</p>';
+                return;
+            }
+
+            posts.forEach(post => {
+                const tagsHtml = post.tags.map(tag => 
+                    `<span class="tag" onclick="loadPosts('', '${tag}')">#${tag}</span>`
+                ).join('');
+
+                let commentsHtml = '';
+                if(post.comments) {
+                    post.comments.forEach(c => {
+                        const isPending = c.status === 'pending';
+                        
+                        let moderationControls = '';
+                        let badge = '';
+                        
+                        if (isPending) {
+                            badge = '<span class="badge-pending">На модерації</span>';
+                            moderationControls = `
+                                <button onclick="approveComment('${post._id.$oid}', '${c.comment_id.$oid}')" 
+                                        style="margin-left:10px; cursor:pointer; background:none; border:none; color:green; font-weight:bold;">
+                                    ✅ Прийняти
+                                </button>
+                            `;
+                        }
+
+                        commentsHtml += `
+                            <div class="comment ${isPending ? 'pending' : ''}">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <div>
+                                        <strong>${c.author.username}</strong> ${badge}
+                                    </div>
+                                    <div>${moderationControls}</div>
+                                </div>
+                                <div style="margin-top:5px; color:#555;">${c.text}</div>
+                            </div>
+                        `;
+                    });
+                }
+
+                const dateStr = new Date(post.created_at.$date).toLocaleDateString('uk-UA', {
+                    year: 'numeric', month: 'long', day: 'numeric'
+                });
+
+                const postHtml = `
+                    <div class="post-card">
+                        <div class="post-header">
+                            <div>
+                                <h2 class="post-title">${post.title}</h2>
+                                <small style="color:#999;">${dateStr} | Автор: ${post.author.username}</small>
+                            </div>
+                            <span class="category-badge">${post.category.name}</span>
+                        </div>
+                        
+                        <div class="stats-bar">
+                            <span><i class="fas fa-eye"></i> <span id="views-${post._id.$oid}">${post.statistics.views || 0}</span></span>
+                            <button class="like-btn" onclick="likePost('${post._id.$oid}')">
+                                <i class="fas fa-heart"></i> <span id="likes-${post._id.$oid}">${post.statistics.likes || 0}</span>
+                            </button>
+                            <span><i class="fas fa-comment"></i> ${post.statistics.comments_count || 0}</span>
+                        </div>
+                        
+                        <div style="margin-bottom:10px;">${tagsHtml}</div>
+                        <p class="post-excerpt">${post.excerpt}</p>
+
+                        <button class="btn-primary" onclick="toggleContent('${post._id.$oid}', this)">Читати далі</button>
+
+                        <div id="content-${post._id.$oid}" class="post-full-content">
+                            <p style="white-space: pre-wrap;">${post.content}</p>
+                            
+                            <h4 style="margin-top:30px; border-bottom:1px solid #eee; padding-bottom:10px;">Коментарі</h4>
+                            <div id="comments-list-${post._id.$oid}">
+                                ${commentsHtml}
+                            </div>
+                            
+                            <div style="margin-top: 15px; display:flex; gap:10px;">
+                                <input type="text" id="comment-input-${post._id.$oid}" placeholder="Написати коментар..." style="flex-grow:1; padding:10px; border:1px solid #ddd; border-radius:5px;">
+                                <button class="btn-primary" onclick="addComment('${post._id.$oid}')">Надіслати</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += postHtml;
+            });
+        }
+
+        function searchPosts() {
+            const query = document.getElementById('searchInput').value;
+            loadPosts(query);
+        }
+
+        async function toggleContent(id, btn) {
+            const content = document.getElementById(`content-${id}`);
+            if (content.style.display === "block") {
+                content.style.display = "none";
+                btn.textContent = "Читати далі";
+            } else {
+                content.style.display = "block";
+                btn.textContent = "Згорнути";
+                
+                await fetch(`/api/posts/${id}/view`, { method: 'POST' });
+                const viewCounter = document.getElementById(`views-${id}`);
+                viewCounter.innerText = parseInt(viewCounter.innerText) + 1;
+            }
+        }
+
+        async function likePost(id) {
+            await fetch(`/api/posts/${id}/like`, { method: 'POST' });
+            const likeCounter = document.getElementById(`likes-${id}`);
+            likeCounter.innerText = parseInt(likeCounter.innerText) + 1;
+        }
+
+        async function addComment(id) {
+            const input = document.getElementById(`comment-input-${id}`);
+            if(!input.value) return;
+
+            const response = await fetch(`/api/posts/${id}/comment`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: input.value })
+            });
+
+            if(response.ok) {
+                alert("Коментар додано і відправлено на модерацію!");
+                input.value = '';
+                loadPosts();
+            } else {
+                alert("Помилка при додаванні коментаря");
+            }
+        }
+
+        async function approveComment(postId, commentId) {
+            if(!confirm("Підтвердити публікацію цього коментаря?")) return;
+
+            const response = await fetch(`/api/posts/${postId}/comments/${commentId}/approve`, {
+                method: 'POST'
+            });
+
+            if (response.ok) {
+                alert("Коментар схвалено!");
+                loadPosts();
+            } else {
+                alert("Помилка при схваленні.");
+            }
+        }
+
+        function openModal() { document.getElementById('createModal').style.display = 'block'; }
+        function closeModal() { document.getElementById('createModal').style.display = 'none'; }
+
+        async function createPost() {
+            const title = document.getElementById('newTitle').value;
+            const content = document.getElementById('newContent').value;
+            const tags = document.getElementById('newTags').value.split(',').map(t => t.trim()).filter(t => t);
+
+            if(!title || !content) {
+                alert("Заголовок і текст обов'язкові!");
+                return;
+            }
+
+            if(content.length < 100) {
+                alert("Текст має бути довшим за 100 символів!");
+                return;
+            }
+
+            const response = await fetch('/api/posts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, content, tags })
+            });
+
+            const result = await response.json();
+
+            if(result.success) {
+                closeModal();
+                document.getElementById('newTitle').value = '';
+                document.getElementById('newContent').value = '';
+                document.getElementById('newTags').value = '';
+                loadPosts();
+            } else {
+                alert("Помилка: " + result.message);
+            }
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('createModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        loadPosts();
+    </script>
+</body>
+</html>
