@@ -398,3 +398,30 @@ db.categories.createIndex({ name: 1 }, { unique: true });
 
 ## Завдання 7: Сторити веб-форму для додавання постів.
 <video controls src="images/New_post.mp4" title="Title"></video>
+
+
+
+# РІВЕНЬ 3
+## Завдання 6: Реалізувати RESTful API для взаємодії.
+У мене реалізовані 4 основні методи: GET, POST, PUT та DELETE.
+Найкраще перевіряти роботу API через додаток Postman:
+
+### Метод GET:
+![alt text](images/image-5.png)
+Це далеко не весь список того, що виводиться.
+
+### Метод POST:
+![alt text](images/image-6.png)
+
+### Метод PUT(з цим самим новоствореним об'єктом):
+![alt text](images/image-7.png)
+Варто звернути увагу на URL-адресу: вкінці додався ID того об'єкта, який ми змінюємо.
+
+### Метод DELETE:
+![alt text](images/image-8.png)
+Аналогічно і тут: вкінці URL-адреси вказуєтсья той ID, який необхідно видалити.
+
+
+## Завдання 5: Реалізувати аналітичну панель з візуалізацією.
+Для цього була створена нова сторінка "analytics.html", роботу якої я показав у відео нижче:
+<video controls src="images/Analytics.mp4" title="Title"></video>
